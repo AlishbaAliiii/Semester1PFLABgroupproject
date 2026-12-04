@@ -7,13 +7,14 @@ typedef struct {
     int soc_cases;          // Ransom threats (5) OR high/critical severity
     int sec_eng_cases;      // Data breach (1), credentials leak (3), malware (4)
     int grc_cases;          // Internal case (1) OR employee reporter (1)
+
     int internal_cases;     // Total internal cases in session
     int external_cases;     // Total external cases in session
     int total_deployments;  // Total incidents processed in session
 } DeptAuditReport;
 
 // Recursively sums risk across 'hops' of lateral spread (base case: hops <= 0)
-int calcCascadeScore(int base_weight, int hops) {
+int calcCascadeScore(int base_weight, int hops) { //cascading, ye basically is the spread of impact from the case or something.
     if (hops <= 0) {
         return 0;
     }
@@ -115,6 +116,7 @@ int main(void) {
         maskCardNumber(user_id);
 
         // --- STEP 2: Scope/Origin ---
+        
         do {
             printf("\nIs this case related to:\n");
             printf("1. Our own Company's tragedy/incident\n");
@@ -130,7 +132,7 @@ int main(void) {
 
         // --- STEP 3: Select Threat Type ---
         do {
-            printf("\nSelect the type of security threat:\n");
+            printf("\nSelect the type of security threat:\n"); //threat option menu
             printf("1. Data Breach\n");
             printf("2. Fraud\n");
             printf("3. Credentials Leak\n");
@@ -171,7 +173,7 @@ int main(void) {
         printf("\n===============================================================================\n");
         printf("                                INCIDENT REPORT                                    \n");
         printf("=================================================================================\n\n\n");
-
+//proper report which will go in case audit history to keep a record of all the incidents reported no matter what
         printf("Reporter Type         : %s\n", (user_type == 1) ? "Employee" : "Client");
         printf("Identifier            : %s\n", user_id);
         printf("Scope                 : %s\n", (case_origin == 1) ? "Company Internal Tragedy" : "External Case");
@@ -180,7 +182,7 @@ int main(void) {
         printf("\n\n                         Suggestive Deployment:                              \n");
 //filing inside forloop so that variables dont get overwritten
         //FILING INTEGRATION:  1.case audit (logs all the cases)
-        FILE *caseAuditPtr = fopen("case_audit.txt","a");
+        FILE *caseAuditPtr = fopen("case_audit.txt","a"); //and there's where it all goes in the file as is
         if (caseAuditPtr == NULL){
             printf("File opening failed\n");
             return 1;
@@ -198,13 +200,13 @@ int main(void) {
        
 
         switch (threat_choice) {
-            case 1: // Data Breach
+            case 1: // Data Breach   //THE WHOLE CODE CHUNK WHERE IMPACT SCALE, SEVERITY, COUNT OF CRITICAL CASES ARE KEPT IN MIND, AND SUGGESTED SOLUTIONS ARE GIVEN
                 printf("Threat Category: Data Breach\n");
                 if (impact_scale == 1) {
                     low_sev++;
                     printf("Severity Depth : LOW\n");
                     printf("Action Required: Logged as an unidentified login / routine social media alert.\n");
-                } else if (impact_scale == 2) {
+                } else if (impact_scale == 2) { //NO MATTER HOW BIG OR SMALL THE IMPACT IS, THIS WILL GIVE SUGGESTED SOLUTION FOR ALL TYPES OF INCIDENTS.
                     med_sev++;
                     printf("Severity Depth : MEDIUM\n");
                     printf("Action Required: Investigate regional breach vectors and isolate affected accounts.\n");
@@ -340,19 +342,19 @@ int main(void) {
     printf("++++++++++++++++++++++++++++++CASES DASHBOARD++++++++++++++++++++++++++++++\n");
     printf("===========================================================================\n\n");
 
-    printf("                       CASES REPORTED PER SEVERITY\n\n");
+    printf("                    CASES REPORTED PER SEVERITY\n\n");
     printf("                       Low Severity         : %d\n", low_sev);
     printf("                       Medium Severity      : %d\n", med_sev);
     printf("                       Critical Severity    : %d\n\n", crit_sev);
 
-    printf("                ----------------------------------------\n\n");
+    printf("              ----------------------------------------\n\n");
     printf("1. DATA BREACH       : %d\n", threat[0]);
     printf("2. FRAUD             : %d\n", threat[1]);
     printf("3. CREDENTIALS LEAK  : %d\n", threat[2]);
     printf("4. MALWARE           : %d\n", threat[3]);
     printf("5. RANSOM            : %d\n\n", threat[4]);
 
-    printf("               \n----------------------------------------\n");
+    printf("            \n----------------------------------------\n");
     printf("                  DEPARTMENT DEPLOYMENT & AUDIT REPORT\n");
     printf("           Total Cases Processed : %d (Internal: %d | External: %d)\n",
            audit.total_deployments, audit.internal_cases, audit.external_cases);
@@ -360,7 +362,7 @@ int main(void) {
     printf("SecEng               : %d\n", audit.sec_eng_cases);
     printf("GRC                  : %d\n", audit.grc_cases);
 
-    time_t now = time(NULL);
+    time_t now = time(NULL); //TIME AND DATE STAMP FOR BOTH OUTPUT AND COMPANY KE DEPARTMENT KI SUGGESTIVE DEPLOYMENT TRACK RECORD IN FILING.
     struct tm *local_tm = localtime(&now);
     char time_buf[64];
 
@@ -368,22 +370,24 @@ int main(void) {
         printf("Session Completed At : %s\n", time_buf);
     }
 //FILING 2: to companyaudit 'appends each session'
-//at end after every increment counter gives final result of 'one session' with user
-//user enters n=4 after 4th done then one final output goes to company-audit.txt
+//DURSI FILE IS FOR SUGGESTIVE DEPLOYEMENT RECORD, RECORD OF INTERNAL EXTERNAL AND TOTAL INCIDENTS, AND
 FILE *compAuditPtr =fopen("company_audit.txt","a");
+    
 if (compAuditPtr == NULL){
             printf("File opening failed\n");
             return 1;
         }{
-             fprintf(compAuditPtr,"-----------------------Company Audit (%s)----------------------------\n",time_buf);
+    
+             fprintf(compAuditPtr,"-----------------------Company Audit (%s)----------------------------\n",time_buf); //SECOND FILE'S DATA AND STUFF
              fprintf(compAuditPtr,"Internal: %d\n",audit.internal_cases);
              fprintf(compAuditPtr,"Externall: %d\n",audit.external_cases);
              fprintf(compAuditPtr,"Total: %d\n",audit.total_deployments);
              fprintf(compAuditPtr,"SOC: %d\n",audit.soc_cases);
              fprintf(compAuditPtr,"SecEng: %d\n",audit.sec_eng_cases);
              fprintf(compAuditPtr,"GRC: %d\n",audit.grc_cases);
-             fprintf(compAuditPtr,"---------------------------------------------------\n");
+             fprintf(compAuditPtr,"---------------------------------------------------\N\n");
              fclose(compAuditPtr);
+    
         }
     return 0;
 }   
